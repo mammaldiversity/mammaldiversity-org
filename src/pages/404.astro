@@ -4,6 +4,7 @@
 // It will match any occurrence of the MDD ID.
 // If a match is found, it will redirect
 // the user to the valid species page.
+// Old .html URLs of the main pages (e.g. /about.html) are redirected too.
 // If no match is found, the custom 404 page will be displayed
 import MainPage from "../layouts/MainPage.astro";
 import Page from "../layouts/Page.astro";
@@ -112,10 +113,21 @@ import { Image } from "astro:assets";
       return null;
     }
 
+    // Main pages whose old URLs ended in .html, e.g. /about.html
+    function findLegacyPage() {
+      const match = window.location.pathname.match(
+        /^\/(about|explore|search|resources|releases)\.html$/i,
+      );
+      return match ? `/${match[1].toLowerCase()}/` : null;
+    }
+
     const redirectMatch = findRedirect();
+    const legacyPage = findLegacyPage();
 
     if (redirectMatch) {
       window.location.replace(`/${redirectMatch.type}/${redirectMatch.value}`);
+    } else if (legacyPage) {
+      window.location.replace(`${legacyPage}${search}${hash}`);
     }
   });
 </script>
